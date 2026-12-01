@@ -197,9 +197,6 @@ const Reports = () => {
 
   //       const parsedCreationDate = parseDate(data.DateOfCreation);
 
-    const parsedUploadDate = parseDate(data.DateOfUpload);
-    const isAfterAccessCutoff = parsedUploadDate && parsedUploadDate >= DATA_ACCESS_START;
-
   //       const from = fromDate ? new Date(fromDate) : null;
   //       const to = toDate ? new Date(toDate) : null;
 
