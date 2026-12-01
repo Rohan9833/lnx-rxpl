@@ -21,7 +21,7 @@ export const Leaderboard = () => {
   const [businessUnit, setBusinessUnit] = useState("");
 
   // Month/Week/Day states
-  const [selectedMonth, setSelectedMonth] = useState("01");
+  const [selectedMonth, setSelectedMonth] = useState("09");
   const [selectedYear] = useState("2026");
   const [selectedWeek, setSelectedWeek] = useState(null);
   const [selectedDay, setSelectedDay] = useState(null);
@@ -445,7 +445,7 @@ const handleMonthlyTotal = async (monthValue = selectedMonth) => {
 
 // ✅ HANDLE MONTH CLICK - Updated to check if month is disabled
 const handleMonthClick = (monthValue) => {
-  // Check if month is disabled (future month)
+  // Months through August are intentionally unavailable for this project.\n  if (Number(monthValue) <= 8) {\n    toast.warning("Data before September is not available");\n    return;\n  }\n  // Check if month is disabled (future month)
   if (isFutureMonth(monthValue)) {
     toast.warning("This month is not yet available");
     return;
@@ -674,7 +674,7 @@ const handleMonthClick = (monthValue) => {
                   {/* ✅ MONTHLY HEADER BAR - Updated with disabled state */}
 <div className="flex justify-around items-center border-b-2 border-gray-300">
   {months.map((month) => {
-    const isDisabled = isFutureMonth(month.value);
+    const isDisabled = Number(month.value) <= 8 || isFutureMonth(month.value);
     return (
       <button
         key={month.value}
