@@ -251,7 +251,7 @@ const isFutureMonth = (monthValue, year = "2026") => {
       if (activeTab === "MR") {
         endpoint = `${API_URL}/getMrRank/${businessUnit}`;
       } else {
-        endpoint = `https://rxpllnx.digilateral.com/api/getAllTeamRank`;
+        endpoint = `${API_URL}/getAllTeamRank`;
       }
 
       const response = await axios.get(endpoint);
