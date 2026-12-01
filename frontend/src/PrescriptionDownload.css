@@ -1,0 +1,242 @@
+
+:root {
+  --rxpl-purple: #783bd1;
+  --rxpl-purple-dark: #641bc5;
+  --rxpl-pink: #df55a8;
+  --rxpl-pink-light: #fe9bf6;
+  --rxpl-text: #263247;
+  --rxpl-muted: #7b8495;
+  --rxpl-background: #faf7fc;
+}
+
+.prescription-download-page {
+  min-height: 100vh;
+  background: var(--rxpl-background);
+}
+
+.prescription-download-main {
+  margin-left: 320px;
+  min-height: 100vh;
+}
+
+.prescription-download-content {
+  padding: 35px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.prescription-download-card {
+  width: 100%;
+  max-width: 760px;
+  padding: 40px;
+  background: #fff;
+  border: 1px solid #f3dcec;
+  border-radius: 20px;
+  box-shadow: 0 8px 35px rgba(145, 58, 145, 0.09);
+}
+
+.prescription-download-icon {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f0dcff, #ffe0f2);
+  color: var(--rxpl-purple);
+  border-radius: 20px;
+  font-size: 32px;
+}
+
+.prescription-download-card h2 {
+  text-align: center;
+  font-size: 27px;
+  font-weight: 750;
+  color: var(--rxpl-text);
+}
+
+.prescription-download-description {
+  max-width: 540px;
+  margin: 12px auto 28px;
+  text-align: center;
+  color: var(--rxpl-muted);
+  line-height: 1.7;
+}
+
+.prescription-download-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.prescription-download-info div {
+  padding: 18px;
+  background: #fff8fc;
+  border: 1px solid #f7dced;
+  border-radius: 12px;
+}
+
+.prescription-download-info span,
+.prescription-download-info strong {
+  display: block;
+}
+
+.prescription-download-info span {
+  color: #a17c98;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.prescription-download-info strong {
+  color: var(--rxpl-text);
+  font-size: 14px;
+}
+
+.prescription-download-button {
+  width: 100%;
+  min-height: 55px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(
+    100deg,
+    var(--rxpl-purple) 0%,
+    #ad35b8 52%,
+    var(--rxpl-pink) 100%
+  );
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(190, 64, 161, 0.2);
+  transition: all 0.25s ease;
+}
+
+.prescription-download-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(190, 64, 161, 0.3);
+}
+
+.prescription-download-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.prescription-progress-section {
+  margin-top: 30px;
+}
+
+.prescription-progress-heading,
+.prescription-progress-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.prescription-progress-heading {
+  color: var(--rxpl-text);
+  margin-bottom: 12px;
+}
+
+.prescription-progress-heading strong:last-child {
+  color: #c23b9e;
+}
+
+.prescription-progress-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f5e4f0;
+}
+
+.prescription-progress-fill {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--rxpl-purple),
+    #b536b5,
+    var(--rxpl-pink)
+  );
+  border-radius: inherit;
+  transition: width 0.2s ease;
+}
+
+.prescription-progress-indeterminate {
+  width: 35%;
+  animation: prescription-progress-animation 1.4s infinite ease-in-out;
+}
+
+@keyframes prescription-progress-animation {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+.prescription-progress-details {
+  margin-top: 12px;
+  color: var(--rxpl-muted);
+  font-size: 13px;
+}
+
+.prescription-speed {
+  margin-top: 12px;
+  color: #9c5790;
+  font-size: 13px;
+}
+
+.prescription-success,
+.prescription-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 14px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.prescription-success {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.prescription-error {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.prescription-download-note {
+  margin-top: 25px;
+  text-align: center;
+  color: #a18b9d;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .prescription-download-main {
+    margin-left: 0;
+  }
+
+  .prescription-download-content {
+    padding: 20px 12px;
+  }
+
+  .prescription-download-card {
+    padding: 24px 18px;
+  }
+
+  .prescription-download-info {
+    grid-template-columns: 1fr;
+  }
+}
