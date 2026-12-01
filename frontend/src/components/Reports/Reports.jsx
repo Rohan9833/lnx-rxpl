@@ -73,7 +73,7 @@ const Reports = () => {
   const [selectOpponentTeam, setSelectOpponentTeam] = useState([]);
 
   const [selectedMonth, setSelectedMonth] = useState("");
-  const [monthOptions, setMonthOptions] = useState([]);
+  const [monthOptions, setMonthOptions] = useState(["Sep-26", "Oct-26", "Nov-26", "Dec-26"]);
 
   // ── PAGINATION STATE ──────────────────────────────────────────────────────
   // ── SERVER PAGINATION STATE ───────────────────────────────────────────────
