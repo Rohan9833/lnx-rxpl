@@ -871,9 +871,7 @@ const Reports = () => {
 
                             <div className="flex justify-around text-center">
                               {["1B", "2B", "3B", "Total"].map((category) => {
-                                const counts = (isFilterActive ? filteredCategoryCounts : brandCountCategoryCounts)[
-                                  category
-                                ] || {
+                                const counts = brandCountCategoryCounts[category] || {
                                   totalCount: 0,
                                   pendingCount: 0,
                                   approvedCount: 0,
@@ -919,9 +917,7 @@ const Reports = () => {
                                     (key) =>
                                       key.toLowerCase() === brand.toLowerCase(),
                                   );
-                                  const brandCounts = (isFilterActive ? filteredBrandWiseCounts : brandWiseCounts)[
-                                    brandKey
-                                  ] || {
+                                  const brandCounts = brandWiseCounts[brandKey] || {
                                     totalCount: 0,
                                     pendingCount: 0,
                                     approvedCount: 0,
