@@ -34,7 +34,8 @@ router.get("/reports-export/:id", async (req, res) => {
           },
         },
       },
-      { $match: { _uploadDate: { $gte: ACCESS_START, ...(monthRange ? { $lt: monthRange.end, $gte: monthRange.start } : {}) } } },
+      { $match: { _uploadDate: { $gte: ACCESS_START } } },
+      ...(monthRange ? [{ $match: { _uploadDate: { $gte: monthRange.start, $lt: monthRange.end } } }] : []),
       { $sort: { _uploadDate: -1, "MRUploadedData._id": -1 } },
       {
         $replaceRoot: {
