@@ -11342,7 +11342,8 @@ function buildPaginatedResponse(enrichedData, page, limit) {
     });
   });
 
-  // Global sort by DateOfUpload + TimeOfUpload desc (DD-MM-YYYY + HH:MM)
+  // Keep only records from September 1, 2026 onward.
+  const accessCutoff = new Date(2026, 8, 1).getTime();
   const parseDateTime = (d, t) => {
     if (!d) return 0;
     const parts = String(d).split('-').map(Number);
@@ -11357,7 +11358,10 @@ function buildPaginatedResponse(enrichedData, page, limit) {
     const ms = new Date(year, month - 1, day, hours, minutes).getTime();
     return Number.isNaN(ms) ? 0 : ms;
   };
-  flatRows.sort((a, b) => parseDateTime(b.DateOfUpload, b.TimeOfUpload) - parseDateTime(a.DateOfUpload, a.TimeOfUpload));
+  const accessibleRows = flatRows.filter((row) => parseDateTime(row.DateOfUpload, "00:00") >= accessCutoff);
+  accessibleRows.sort((a, b) => parseDateTime(b.DateOfUpload, b.TimeOfUpload) - parseDateTime(a.DateOfUpload, a.TimeOfUpload));
+  flatRows.length = 0;
+  flatRows.push(...accessibleRows);
 
   // Compute meta from ALL flat rows (same numbers as before)
   let total = 0, pending = 0, approved = 0, rejected = 0;
