@@ -82,6 +82,7 @@ app.use(loggerMiddleware);
 
 const AdminRoute = require("./Routes/AdminRoute");
 const ReportsSummaryRoute = require("./Routes/ReportsSummaryRoute");
+const ReportsExportRoute = require("./Routes/ReportsExportRoute");
 const TlmRoute = require("./Routes/TlmRoute");
 const SlmRoute = require("./Routes/SlmRoute");
 const FlmRoute = require("./Routes/FlmRoute");
@@ -90,6 +91,7 @@ const LiveUserRoute = require("./Routes/LiveUserRoute");
 
 app.use("/api",AdminRoute);
 app.use("/api", ReportsSummaryRoute);
+app.use("/api", ReportsExportRoute);
 app.use("/api",TlmRoute);
 app.use("/api",SlmRoute);
 app.use("/api",FlmRoute);
