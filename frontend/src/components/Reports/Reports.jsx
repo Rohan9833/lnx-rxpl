@@ -48,6 +48,7 @@ const Reports = () => {
     },
   });
   const [brandWiseCounts, setBrandWiseCounts] = useState({});
+  const [summaryLoading, setSummaryLoading] = useState(false);
 
   const [usernameOptions, setUsernameOptions] = useState([]);
   const [selectedUsername, setSelectedUsername] = useState("");
@@ -449,6 +450,26 @@ const Reports = () => {
   });
 
 
+  useEffect(() => {
+    if (!Id) return;
+    const params = new URLSearchParams();
+    if (fromDate) params.set("from", fromDate);
+    if (toDate) params.set("to", toDate);
+    if (searchQuery.trim()) params.set("search", searchQuery.trim());
+
+    setSummaryLoading(true);
+    axios
+      .get(`${API_URL}/reports-summary/${Id}?${params.toString()}`)
+      .then(({ data }) => {
+        setBrandCountCategoryCounts(data?.brandCountCategoryCounts || {});
+        setBrandWiseCounts(data?.brandWiseCounts || {});
+      })
+      .catch((error) => {
+        console.error("Reports summary fetch failed:", error);
+      })
+      .finally(() => setSummaryLoading(false));
+  }, [Id, fromDate, toDate, searchQuery]);
+
   const fetchUploadPage = async (page, append = false) => {
     if (loadingMore && append) return;
 
@@ -480,13 +501,6 @@ const Reports = () => {
       setCurrentPage(pagination.page || page);
       setTotalRecords(pagination.totalRecords ?? pagination.total ?? 0);
       setHasMore(Boolean(pagination.hasNextPage ?? pagination.hasMore));
-      // _meta covers ALL rows (not just loaded pages) — store it on first load
-      // so the summary cards can show full totals instead of loaded-pages totals
-      if (!append && responseData?._meta) {
-        if (responseData._meta.brandWiseCounts) setBrandWiseCounts(responseData._meta.brandWiseCounts);
-        if (responseData._meta.brandCountCategoryCounts) setBrandCountCategoryCounts(responseData._meta.brandCountCategoryCounts);
-      }
-
     } catch (error) {
       console.error("Failed to fetch upload data:", error);
       toast.error("Failed to fetch data");
