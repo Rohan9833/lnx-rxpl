@@ -10376,7 +10376,7 @@ const getBrandStats = async (req, res) => {
           }
         }
       },
-      { $match: { uploadDateParsed: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
+      { $match: { uploadDateParsed: { $gte: new Date(2026, 8, 1) } } },
       {
   $match: {
     "MRUploadedData.Status": "Approved"
@@ -10441,7 +10441,7 @@ const getBrandStats = async (req, res) => {
     const totalAgg = await Mr.aggregate([
         { $unwind: "$MRUploadedData" },
         { $addFields: { uploadDate: { $dateFromString: { dateString: "$MRUploadedData.DateOfUpload", format: "%d-%m-%Y", timezone: "Asia/Kolkata", onError: null } } } },
-        { $match: { uploadDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
+        { $match: { uploadDate: { $gte: new Date(2026, 8, 1) } } },
         { $match: {
       "MRUploadedData.Status": "Approved"
     }
@@ -11110,7 +11110,7 @@ async function getAdminUploadPage(page, limit) {
   const rows = await mrModel.aggregate([
     { $unwind: '$MRUploadedData' },
       { $addFields: { _accessDate: { $dateFromString: { dateString: '$MRUploadedData.DateOfUpload', format: '%d-%m-%Y', onError: null } } } },
-      { $match: { _accessDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
+      { $match: { _accessDate: { $gte: new Date(2026, 8, 1) } } },
     {
       $addFields: {
         _sortDate: {
@@ -11131,7 +11131,7 @@ async function getAdminUploadPage(page, limit) {
     // Tiebreaker on the upload's own _id: rows sharing a timestamp must keep
     // the same order on every page request, or rows get skipped/duplicated.
     { $sort: { _sortDate: -1, 'MRUploadedData._id': -1 } },
-    { $match: { _sortDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
+    { $match: { _sortDate: { $gte: new Date(2026, 8, 1) } } },
     { $skip: (page - 1) * limit },
     { $limit: limit },
     {
@@ -11189,7 +11189,7 @@ async function getAdminUploadMeta() {
     mrModel.aggregate([
       { $unwind: '$MRUploadedData' },
       { $addFields: { _accessDate: { $dateFromString: { dateString: '$MRUploadedData.DateOfUpload', format: '%d-%m-%Y', onError: null } } } },
-      { $match: { _accessDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
+      { $match: { _accessDate: { $gte: new Date(2026, 8, 1) } } },
       {
         $addFields: {
           _n: {
@@ -11251,7 +11251,7 @@ async function getAdminUploadMeta() {
     mrModel.aggregate([
       { $unwind: '$MRUploadedData' },
       { $addFields: { _accessDate: { $dateFromString: { dateString: '$MRUploadedData.DateOfUpload', format: '%d-%m-%Y', onError: null } } } },
-      { $match: { _accessDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
+      { $match: { _accessDate: { $gte: new Date(2026, 8, 1) } } },
       {
         $addFields: {
           _brandList: {
