@@ -8,6 +8,7 @@ import BackGroundImg from "../../assets/bg.png";
 import { RiFileExcel2Fill } from "react-icons/ri";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
+import { API_URL } from "../../config/api";
 
 const TABS = [
   { key: "state", label: "STATE" },
@@ -33,7 +34,7 @@ const Insight = () => {
     try {
       setLoading(true);
       const res = await axios.get(
-        "https://rxpllnx.digilateral.com/api/monthly-brand-summary",
+        `${API_URL}/monthly-brand-summary`,
         { params: { groupBy } },
       );
 
