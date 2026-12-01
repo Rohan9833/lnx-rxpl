@@ -64,7 +64,14 @@ const Insight = () => {
   console.log("All months found:", rawData.map(d => d.month));
 }, [rawData]);
 
-const MONTH_ORDER = [\n  "Jan", "Feb", "Mar", "Apr", "May", "Jun",\n  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",\n];\nconst ACCESSIBLE_MONTHS = MONTH_ORDER.slice(8); // September onward\n\nconst months = useMemo(() => {\n  const availableMonths = [...new Set(rawData.map((d) => d.month))].filter((month) => ACCESSIBLE_MONTHS.includes(month));
+const MONTH_ORDER = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+const ACCESSIBLE_MONTHS = MONTH_ORDER.slice(8); // September onward
+
+const months = useMemo(() => {
+  const availableMonths = [...new Set(rawData.map((d) => d.month))].filter((month) => ACCESSIBLE_MONTHS.includes(month));
   return availableMonths.sort(
     (a, b) => MONTH_ORDER.indexOf(a) - MONTH_ORDER.indexOf(b)
   );
