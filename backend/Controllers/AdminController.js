@@ -11004,10 +11004,10 @@ const handleGetReportsSummary = async (req, res) => {
         _brands: {
           $cond: [
             { $gt: [{ $size: { $ifNull: ["$MRUploadedData.SelectedBrands", []] } }, 0] },
-            { $map: { input: "$MRUploadedData.SelectedBrands", as: "b", in: "$b.brandName" } },
+            { $map: { input: "$MRUploadedData.SelectedBrands", as: "b", in: "$$b.brandName" } },
             { $cond: [
               { $and: [{ $ne: ["$MRUploadedData.BrandName", null] }, { $ne: ["$MRUploadedData.BrandName", ""] }] },
-              { $map: { input: { $split: ["$MRUploadedData.BrandName", ","] }, as: "b", in: { $trim: { input: "$b" } } } },
+              { $map: { input: { $split: ["$MRUploadedData.BrandName", ","] }, as: "b", in: { $trim: { input: "$$b" } } } },
               ["Unknown"]
             ]}
           ]
@@ -11020,7 +11020,7 @@ const handleGetReportsSummary = async (req, res) => {
             ],
             default: { $cond: [
               { $and: [{ $ne: ["$MRUploadedData.BrandName", null] }, { $ne: ["$MRUploadedData.BrandName", ""] }] },
-              { $size: { $filter: { input: { $split: ["$MRUploadedData.BrandName", ","] }, as: "b", cond: { $ne: [{ $trim: { input: "$b" } }, ""] } } },
+              { $size: { $filter: { input: { $split: ["$MRUploadedData.BrandName", ","] }, as: "b", cond: { $ne: [{ $trim: { input: "$$b" } }, ""] } } },
               1
             ]}
           }
@@ -11028,14 +11028,70 @@ const handleGetReportsSummary = async (req, res) => {
       }},
       { $match: { _uploadDate: { $gte: cutoff } } }
     ];
+
     if (fromDate || toDate) {
       const dateRange = {};
       if (fromDate) dateRange.$gte = new Date(fromDate + "T00:00:00");
       if (toDate) dateRange.$lte = new Date(toDate + "T23:59:59.999");
       pipeline.push({ $match: { _creationDate: dateRange } });
     }
+
     if (search) {
-      const escapedSearch = search.replace(/[.*+?^$()|[\]\\]/g, "\\const handleGetUploadDataPaginated = async (req, res) => {");
+      const escapedSearch = search.replace(/[.*+?^$()|[\]\\]/g, ch => "\\" + ch);
+      pipeline.push({ $match: { $or: [
+        { MRID: { $regex: escapedSearch, $options: "i" } },
+        { USERNAME: { $regex: escapedSearch, $options: "i" } },
+        { HQ: { $regex: escapedSearch, $options: "i" } },
+        { REGION: { $regex: escapedSearch, $options: "i" } },
+        { ZONE: { $regex: escapedSearch, $options: "i" } },
+        { TEAMNAME: { $regex: escapedSearch, $options: "i" } },
+        { "MRUploadedData.DoctorName": { $regex: escapedSearch, $options: "i" } },
+        { "MRUploadedData.Speciality": { $regex: escapedSearch, $options: "i" } },
+        { "MRUploadedData.BrandName": { $regex: escapedSearch, $options: "i" } }
+      ] } });
+    }
+
+    pipeline.push({ $facet: {
+      category: [
+        { $addFields: { _category: { $switch: { branches: [
+          { case: { $gte: ["$_brandCount", 3] }, then: "3B" },
+          { case: { $eq: ["$_brandCount", 2] }, then: "2B" }
+        ], default: "1B" } } } },
+        { $group: { _id: { category: "$_category", status: "$MRUploadedData.Status" }, count: { $sum: 1 } } }
+      ],
+      brands: [
+        { $unwind: "$_brands" },
+        { $match: { _brands: { $ne: "" } } },
+        { $group: { _id: { brand: "$_brands", status: "$MRUploadedData.Status" }, count: { $sum: 1 } } }
+      ]
+    } });
+
+    const [result] = await mrModel.aggregate(pipeline);
+    const empty = () => ({ totalCount: 0, pendingCount: 0, approvedCount: 0, rejectedCount: 0 });
+    const categories = { "1B": empty(), "2B": empty(), "3B": empty(), Total: empty() };
+    const brands = {};
+    const bump = (obj, status, n) => {
+      obj.totalCount += n;
+      if (status === "Pending") obj.pendingCount += n;
+      else if (status === "Approved") obj.approvedCount += n;
+      else if (status === "Rejected") obj.rejectedCount += n;
+    };
+    (result?.category || []).forEach(({ _id, count }) => {
+      bump(categories[_id.category], _id.status, count);
+      bump(categories.Total, _id.status, count);
+    });
+    (result?.brands || []).forEach(({ _id, count }) => {
+      if (!brands[_id.brand]) brands[_id.brand] = empty();
+      bump(brands[_id.brand], _id.status, count);
+    });
+    return res.status(200).json({ brandCountCategoryCounts: categories, brandWiseCounts: brands });
+  } catch (error) {
+    console.error("Reports summary aggregation failed:", error);
+    return res.status(500).json({ success: false, message: "Failed to calculate Reports summary" });
+  }
+};
+
+const handleGetUploadDataPaginated = async (req, res) => {");
       pipeline.push({ $match: { $or: [
         { MRID: { $regex: escapedSearch, $options: "i" } },
         { USERNAME: { $regex: escapedSearch, $options: "i" } },
