@@ -8,6 +8,7 @@ import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import BackGroundImg from "../../assets/bg.png";
 import { RiFileExcel2Fill } from "react-icons/ri";
+import { API_URL, UPLOADS_URL } from "../../config/api";
 
 const ITEMS_PER_PAGE = 50;
 const DATA_ACCESS_START = new Date(2026, 8, 1); // September 1, 2026
@@ -459,7 +460,7 @@ const Reports = () => {
       }
 
       const response = await axios.get(
-        `https://rxpllnx.digilateral.com/api/getUploadDataWeb/${Id}?page=${page}&limit=${ITEMS_PER_PAGE}`
+        `${API_URL}/getUploadDataWeb/${Id}?page=${page}&limit=${ITEMS_PER_PAGE}`
       );
 
       const responseData = response.data;
@@ -578,7 +579,7 @@ const Reports = () => {
         const data = sourceRows.map((upload) => {
           const selectedBrandSet = getSelectedBrandSet(upload);
           const prescriptionUrl = upload.PrescriptionImage
-            ? `https://rxpllnx.digilateral.com/uploads/${upload.PrescriptionImage}`
+            ? `${UPLOADS_URL}/${upload.PrescriptionImage}`
             : null;
 
           const baseData = {
@@ -663,7 +664,7 @@ const Reports = () => {
 
   const downloadInvoiceImage = async (imageUrl) => {
     try {
-      const downloadUrl = `https://rxpllnx.digilateral.com/uploads/${imageUrl}`;
+      const downloadUrl = `${UPLOADS_URL}/${imageUrl}`;
 
       // Show loading toast
       toast.loading("Downloading image...", { id: "download" });
