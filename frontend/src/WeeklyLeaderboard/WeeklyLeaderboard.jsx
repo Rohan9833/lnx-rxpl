@@ -445,7 +445,12 @@ const handleMonthlyTotal = async (monthValue = selectedMonth) => {
 
 // ✅ HANDLE MONTH CLICK - Updated to check if month is disabled
 const handleMonthClick = (monthValue) => {
-  // Months through August are intentionally unavailable for this project.\n  if (Number(monthValue) <= 8) {\n    toast.warning("Data before September is not available");\n    return;\n  }\n  // Check if month is disabled (future month)
+  // Months through August are intentionally unavailable for this project.
+  if (Number(monthValue) <= 8) {
+    toast.warning("Data before September is not available");
+    return;
+  }
+  // Check if month is disabled (future month)
   if (isFutureMonth(monthValue)) {
     toast.warning("This month is not yet available");
     return;
