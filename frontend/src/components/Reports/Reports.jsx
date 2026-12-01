@@ -48,7 +48,6 @@ const Reports = () => {
     },
   });
   const [brandWiseCounts, setBrandWiseCounts] = useState({});
-  const [reportsSummary, setReportsSummary] = useState(null);
 
   const [usernameOptions, setUsernameOptions] = useState([]);
   const [selectedUsername, setSelectedUsername] = useState("");
@@ -528,20 +527,6 @@ const Reports = () => {
   }, [Id]);
 
   useEffect(() => {
-    if (!Id) return;
-    const params = new URLSearchParams();
-    if (fromDate) params.set("from", fromDate);
-    if (toDate) params.set("to", toDate);
-    if (searchQuery.trim()) params.set("search", searchQuery.trim());
-    axios.get(`${API_URL}/getReportsSummary/${Id}?${params.toString()}`)
-      .then(({ data }) => setReportsSummary(data))
-      .catch((error) => {
-        console.error("Failed to fetch Reports summary:", error);
-        setReportsSummary(null);
-      });
-  }, [Id, fromDate, toDate, searchQuery]);
-
-  useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
@@ -872,7 +857,7 @@ const Reports = () => {
 
                             <div className="flex justify-around text-center">
                               {["1B", "2B", "3B", "Total"].map((category) => {
-                                const counts = (reportsSummary?.brandCountCategoryCounts || brandCountCategoryCounts)[
+                                const counts = (isFilterActive ? filteredCategoryCounts : brandCountCategoryCounts)[
                                   category
                                 ] || {
                                   totalCount: 0,
@@ -920,7 +905,7 @@ const Reports = () => {
                                     (key) =>
                                       key.toLowerCase() === brand.toLowerCase(),
                                   );
-                                  const brandCounts = (reportsSummary?.brandWiseCounts || brandWiseCounts)[
+                                  const brandCounts = (isFilterActive ? filteredBrandWiseCounts : brandWiseCounts)[
                                     brandKey
                                   ] || {
                                     totalCount: 0,
@@ -935,7 +920,7 @@ const Reports = () => {
                                         {brand}
                                       </p>
                                       <p className="text-2xl font-semibold text-purple-700">
-                                        {brandCounts.totalCount}
+                                        {brandCounts.totalCount || count}
                                       </p>
                                       <div className="flex flex-col gap-0.5 justify-center text-xs mt-1">
                                         <span className="text-green-600 font-semibold">
