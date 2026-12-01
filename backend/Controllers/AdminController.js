@@ -10439,9 +10439,10 @@ const getBrandStats = async (req, res) => {
 
     // ---------- 4. Total brands (all time) ----------
     const totalAgg = await Mr.aggregate([
-      { $unwind: "$MRUploadedData" },
-      {
-    $match: {
+        { $unwind: "$MRUploadedData" },
+        { $addFields: { uploadDate: { $dateFromString: { dateString: "$MRUploadedData.DateOfUpload", format: "%d-%m-%Y", timezone: "Asia/Kolkata", onError: null } } } },
+        { $match: { uploadDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
+        { $match: {
       "MRUploadedData.Status": "Approved"
     }
   },
@@ -10549,7 +10550,9 @@ const getPrescriptionStats = async (req, res) => {
     // Otherwise → all-time total (original behaviour)
     let total = 0;
 
-    if (month && year) {
+    if (month && year && parseInt(month, 10) < 9) {
+      total = 0;
+    } else if (month && year) {
       const monthNum = parseInt(month);
       const yearNum = parseInt(year);
       const monthStart = new Date(yearNum, monthNum - 1, 1);
