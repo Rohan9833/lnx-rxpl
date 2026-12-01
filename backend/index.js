@@ -81,6 +81,7 @@ io.on("connection", (socket) => {
 app.use(loggerMiddleware);
 
 const AdminRoute = require("./Routes/AdminRoute");
+const ReportsSummaryRoute = require("./Routes/ReportsSummaryRoute");
 const TlmRoute = require("./Routes/TlmRoute");
 const SlmRoute = require("./Routes/SlmRoute");
 const FlmRoute = require("./Routes/FlmRoute");
@@ -88,6 +89,7 @@ const MrRoute = require("./Routes/MrRoute");
 const LiveUserRoute = require("./Routes/LiveUserRoute");
 
 app.use("/api",AdminRoute);
+app.use("/api", ReportsSummaryRoute);
 app.use("/api",TlmRoute);
 app.use("/api",SlmRoute);
 app.use("/api",FlmRoute);
