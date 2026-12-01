@@ -10160,6 +10160,7 @@ const allGroups = await Mr.aggregate(allGroupsPipeline);
           },
         },
       },
+      { $match: { uploadDateParsed: { $gte: new Date(2026, 8, 1) } } },
 
       // 4️⃣ Month (Jan, Feb, ...)
       {
@@ -10377,7 +10378,6 @@ const getBrandStats = async (req, res) => {
         }
       },
       { $match: { uploadDate: { $gte: new Date(2026, 8, 1) } } },
-      { $match: { uploadDateParsed: { $gte: new Date(2026, 8, 1) } } },
       {
   $match: {
     "MRUploadedData.Status": "Approved"
