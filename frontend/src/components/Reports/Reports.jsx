@@ -9,7 +9,7 @@ import { saveAs } from "file-saver";
 import BackGroundImg from "../../assets/bg.png";
 import { RiFileExcel2Fill } from "react-icons/ri";
 
-const ITEMS_PER_PAGE = 50;
+const ITEMS_PER_PAGE = 50;\nconst DATA_ACCESS_START = new Date(2026, 8, 1); // September 1, 2026
 
 const Reports = () => {
   const pageName = "Reports";
@@ -186,7 +186,7 @@ const Reports = () => {
   //         !selectedBrandName || data.BrandName === selectedBrandName;
   //       const isPointsMatch = !selectedPoints || data.Points === selectedPoints;
 
-  //       const parsedCreationDate = parseDate(data.DateOfCreation);
+  //       const parsedCreationDate = parseDate(data.DateOfCreation);\n    const parsedUploadDate = parseDate(data.DateOfUpload);\n    const isAfterAccessCutoff = parsedUploadDate && parsedUploadDate >= DATA_ACCESS_START;
 
   //       const from = fromDate ? new Date(fromDate) : null;
   //       const to = toDate ? new Date(toDate) : null;
