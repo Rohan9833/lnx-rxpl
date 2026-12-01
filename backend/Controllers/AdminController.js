@@ -10551,7 +10551,7 @@ const getPrescriptionStats = async (req, res) => {
     // Otherwise → all-time total (original behaviour)
     let total = 0;
 
-    if (month && year && parseInt(month, 10) < 9) {
+    if (month && year && (parseInt(year, 10) < 2026 || (parseInt(year, 10) === 2026 && parseInt(month, 10) < 9))) {
       total = 0;
     } else if (month && year) {
       const monthNum = parseInt(month);
