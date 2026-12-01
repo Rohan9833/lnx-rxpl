@@ -91,6 +91,7 @@ const {
   handleGetUploadDataAdminOnly,
   handleAdminUploadAnalytics,
   handleGetUploadDataPaginated,
+  handleGetReportsSummary,
   paginateAndEnrichUploadsWeb
 } = require("../Controllers/AdminController");
 
@@ -276,5 +277,6 @@ router.get(
   handleGetUploadDataAdminOnly
 );
 router.get("/getUploadDataWeb/:id", handleGetUploadDataPaginated);
+router.get("/getReportsSummary/:id", handleGetReportsSummary);
 router.get("/adminUploadAnalytics/:id", handleAdminUploadAnalytics);
 module.exports = router;
