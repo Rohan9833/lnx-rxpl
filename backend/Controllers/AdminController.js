@@ -10576,7 +10576,7 @@ const getPrescriptionStats = async (req, res) => {
         {
           $match: {
             "MRUploadedData.Status": "Approved",
-            uploadDate: { $gte: new Date(2026, 8, 1), $gte: monthStart, $lte: monthEnd },
+            uploadDate: { $gte: monthStart, $lte: monthEnd },
           },
         },
         { $count: "total" },
