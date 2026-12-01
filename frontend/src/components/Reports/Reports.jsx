@@ -568,95 +568,144 @@ const Reports = () => {
 
 
   // ── EXCEL: Always exports ALL filtered rows (ignores pagination) ──────────
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
     if (exportLoading) return;
 
     setExportLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (selectedMonth) params.set("month", selectedMonth);
 
-    setTimeout(() => {
-      try {
-        // Always export from raw uploadData (all records, no filter effect)
-        // If filters are active, export filtered rows; otherwise export everything
-        const isFilterActive =
-          fromDate || toDate || selectedUsername || selectedHQ ||
-          selectedZONE || selectedRegion || selectedTeamName ||
-          selectedSpeciality || selectedBrandName || selectedPoints ||
-          selectedChallenger || selectedPreviousTeam || selectedOpponentTeam ||
-          selectedMonth || searchQuery;
+      // Fetch the complete export dataset independently of table pagination.
+      const response = await axios.get(
+        `${API_URL}/reports-export/${Id}?${params.toString()}`
+      );
+      const exportRows = Array.isArray(response.data?.data) ? response.data.data : [];
 
-        const sourceRows = isFilterActive
-          ? allSortedRows  // filtered flat rows
-          // uploadData is already flat rows, globally sorted by the backend.
-          // NOTE: this is still only the pages loaded so far, not all 28k rows.
-          : (Array.isArray(uploadData) ? uploadData : []);
+      const parseReportDate = (value) => {
+        if (!value) return null;
+        const [day, month, year] = String(value).split("-").map(Number);
+        if (!day || !month || !year) return null;
+        const parsed = new Date(year, month - 1, day);
+        parsed.setHours(0, 0, 0, 0);
+        return parsed;
+      };
 
-        const data = sourceRows.map((upload) => {
-          const selectedBrandSet = getSelectedBrandSet(upload);
-          const prescriptionUrl = upload.PrescriptionImage
-            ? `${UPLOADS_URL}/${upload.PrescriptionImage}`
-            : null;
+      const from = fromDate ? new Date(`${fromDate}T00:00:00`) : null;
+      const to = toDate ? new Date(`${toDate}T23:59:59.999`) : null;
+      const search = searchQuery.trim().toLowerCase();
 
-          const baseData = {
-            MRID: upload.MRID || "N/A",
-            MRName: upload.USERNAME || "N/A",
-            HQ: upload.HQ || "N/A",
-            Region: upload.REGION || "N/A",
-            Zone: upload.ZONE || "N/A",
-            Current_Team: upload.TeamName || "N/A",
-            DrName: upload.DrName || "N/A",
-            Speciality: upload.Specility || "N/A",
-            "1B": upload.NumberOfBrands === 1 ? 1 : "-",
-            "2B": upload.NumberOfBrands === 2 ? 1 : "-",
-            "3B": upload.NumberOfBrands === 3 ? 1 : "-",
-            Vysov: selectedBrandSet.has("vysov") ? 1 : "-",
-            Triexer: selectedBrandSet.has("triexer") ? 1 : "-",
-            RDL: selectedBrandSet.has("rdl") ? 1 : "-",
-            "Re-xite Forte": selectedBrandSet.has("re-xite forte") ? 1 : "-",
-            "Metis G": selectedBrandSet.has("metis g") ? 1 : "-",
-            Tordura: selectedBrandSet.has("tordura") ? 1 : "-",
-            Month: getMonthYY(upload.DateOfUpload),
-            NoRxns: upload.NoRxns || "N/A",
-            RxnDuration: upload.RxnDuration || "N/A",
-            Total: upload.Status === "Rejected"
-              ? 0
-              : parseInt(upload.Points) * parseInt(upload.RxnDuration) * parseInt(upload.NoRxns) || "N/A",
-            Status: upload.Status || "N/A",
-            DateOfUpload: upload.DateOfUpload || "N/A",
-            // Use Excel HYPERLINK formula so the cell is clickable
-            PrescriptionImage: prescriptionUrl
-              ? { f: `HYPERLINK("${prescriptionUrl}", "Download")` }
-              : "N/A",
-          };
+      const sourceRows = exportRows.filter((upload) => {
+        const isUsernameMatch = !selectedUsername || upload.USERNAME === selectedUsername;
+        const isHQMatch = !selectedHQ || upload.HQ === selectedHQ;
+        const isZoneMatch = !selectedZONE || upload.ZONE === selectedZONE;
+        const isRegionMatch = !selectedRegion || upload.REGION === selectedRegion;
+        const isTeamMatch = !selectedTeamName || upload.TEAMNAME === selectedTeamName;
+        const isRoleMatch = !selectedChallenger || upload.role === selectedChallenger;
+        const isPreviousTeamMatch =
+          !selectedPreviousTeam ||
+          (upload.role === "Initiator" && selectedPreviousTeam === upload.teamA) ||
+          (upload.role === "Acceptor" && selectedPreviousTeam === upload.teamB);
+        const isOpponentTeamMatch =
+          !selectedOpponentTeam ||
+          (upload.role === "Initiator" && selectedOpponentTeam === upload.teamB) ||
+          (upload.role === "Acceptor" && selectedOpponentTeam === upload.teamA);
 
-          if (isDIGI) {
-            baseData.MOBNO = upload.MOBNO || "N/A";
-            baseData.Points = upload.Points || "0";
-            baseData.Previous_Team = upload.role === "Initiator" ? upload.teamA : upload.teamB;
-            baseData.Challenger = upload.role;
-          }
-
-          return baseData;
-        });
-
-
-
-
-
-        const workbook = XLSX.utils.book_new();
-        const worksheet = XLSX.utils.json_to_sheet(data);
-
-        // Column widths
-        const colWidths = Object.keys(data[0] || {}).map((key) =>
-          key === "PrescriptionImage" ? { wch: 20 } : { wch: 18 }
+        const searchFields = [
+          upload.DrName, upload.ScCode, upload.TEAMNAME, upload.MRID, upload.USERNAME,
+          upload.HQ, upload.REGION, upload.ZONE, upload.BrandName, upload.Specility,
+        ];
+        const isSearchMatch = !search || searchFields.some((field) =>
+          String(field || "").toLowerCase().includes(search)
         );
-        worksheet["!cols"] = colWidths;
 
-        XLSX.utils.book_append_sheet(workbook, worksheet, "UploadData");
-        XLSX.writeFile(workbook, "UploadData-Report.xlsx");
-      } finally {
-        setExportLoading(false);
-      }
-    }, 50);
+        const isSpecialityMatch = !selectedSpeciality || upload.Specility === selectedSpeciality;
+        const isBrandMatch = !selectedBrandName || upload.BrandName === selectedBrandName;
+        const isPointsMatch = !selectedPoints || String(upload.Points) === String(selectedPoints);
+        const creationDate = parseReportDate(upload.DateOfCreation);
+        const isDateRangeMatch =
+          (!from || (creationDate && creationDate >= from)) &&
+          (!to || (creationDate && creationDate <= to));
+        const isMonthMatch = !selectedMonth || getMonthYY(upload.DateOfUpload) === selectedMonth;
+
+        return (
+          isUsernameMatch && isHQMatch && isZoneMatch && isRegionMatch && isTeamMatch &&
+          isRoleMatch && isPreviousTeamMatch && isOpponentTeamMatch && isSearchMatch &&
+          isSpecialityMatch && isBrandMatch && isPointsMatch && isDateRangeMatch && isMonthMatch
+        );
+      });
+
+      const sortedRows = [...sourceRows].sort((a, b) => {
+        const parseDateTime = (row) => {
+          const date = parseReportDate(row.DateOfUpload);
+          if (!date) return new Date(0);
+          const [hours = 0, minutes = 0] = String(row.TimeOfUpload || "00:00").split(":").map(Number);
+          date.setHours(hours || 0, minutes || 0, 0, 0);
+          return date;
+        };
+        return parseDateTime(b) - parseDateTime(a);
+      });
+
+      const data = sortedRows.map((upload) => {
+        const selectedBrandSet = getSelectedBrandSet(upload);
+        const prescriptionUrl = upload.PrescriptionImage
+          ? `${UPLOADS_URL}/${upload.PrescriptionImage}`
+          : null;
+
+        const baseData = {
+          MRID: upload.MRID || "N/A",
+          MRName: upload.USERNAME || "N/A",
+          HQ: upload.HQ || "N/A",
+          Region: upload.REGION || "N/A",
+          Zone: upload.ZONE || "N/A",
+          Current_Team: upload.TeamName || "N/A",
+          DrName: upload.DrName || "N/A",
+          Speciality: upload.Specility || "N/A",
+          "1B": upload.NumberOfBrands === 1 ? 1 : "-",
+          "2B": upload.NumberOfBrands === 2 ? 1 : "-",
+          "3B": upload.NumberOfBrands === 3 ? 1 : "-",
+          Vysov: selectedBrandSet.has("vysov") ? 1 : "-",
+          Triexer: selectedBrandSet.has("triexer") ? 1 : "-",
+          RDL: selectedBrandSet.has("rdl") ? 1 : "-",
+          "Re-xite Forte": selectedBrandSet.has("re-xite forte") ? 1 : "-",
+          "Metis G": selectedBrandSet.has("metis g") ? 1 : "-",
+          Tordura: selectedBrandSet.has("tordura") ? 1 : "-",
+          Month: getMonthYY(upload.DateOfUpload),
+          NoRxns: upload.NoRxns || "N/A",
+          RxnDuration: upload.RxnDuration || "N/A",
+          Total: upload.Status === "Rejected"
+            ? 0
+            : parseInt(upload.Points) * parseInt(upload.RxnDuration) * parseInt(upload.NoRxns) || "N/A",
+          Status: upload.Status || "N/A",
+          DateOfUpload: upload.DateOfUpload || "N/A",
+          PrescriptionImage: prescriptionUrl
+            ? { f: `HYPERLINK("${prescriptionUrl}", "Download")` }
+            : "N/A",
+        };
+
+        if (isDIGI) {
+          baseData.MOBNO = upload.MOBNO || "N/A";
+          baseData.Points = upload.Points || "0";
+          baseData.Previous_Team = upload.role === "Initiator" ? upload.teamA : upload.teamB;
+          baseData.Challenger = upload.role;
+        }
+        return baseData;
+      });
+
+      const workbook = XLSX.utils.book_new();
+      const worksheet = XLSX.utils.json_to_sheet(data);
+      worksheet["!cols"] = Object.keys(data[0] || {}).map((key) =>
+        key === "PrescriptionImage" ? { wch: 20 } : { wch: 18 }
+      );
+      XLSX.utils.book_append_sheet(workbook, worksheet, "UploadData");
+      XLSX.writeFile(workbook, "UploadData-Report.xlsx");
+      toast.success(`Exported ${data.length} records`);
+    } catch (error) {
+      console.error("Excel export failed:", error);
+      toast.error("Failed to export report data");
+    } finally {
+      setExportLoading(false);
+    }
   };
 
   const BRAND_COLUMNS = [
