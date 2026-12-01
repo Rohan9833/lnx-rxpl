@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import "./Login.css";
 import axios from "axios";
 import Image from "../../assets/mainLogo.gif";
+import { API_URL } from "../../config/api";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ const Login = () => {
 
     try {
       const response = await axios.post(
-        "https://rxpllnx.digilateral.com/api/admin-login",
+        `${API_URL}/admin-login`,
         {
           ID: EMPID,
           PASSWORD: Password,
