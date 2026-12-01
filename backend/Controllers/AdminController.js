@@ -10376,6 +10376,7 @@ const getBrandStats = async (req, res) => {
           }
         }
       },
+      { $match: { uploadDate: { $gte: new Date(2026, 8, 1) } } },
       { $match: { uploadDateParsed: { $gte: new Date(2026, 8, 1) } } },
       {
   $match: {
@@ -10552,6 +10553,8 @@ const getPrescriptionStats = async (req, res) => {
 
     if (month && year && parseInt(month, 10) < 9) {
       total = 0;
+    } else if (month && year && parseInt(month, 10) < 9) {
+      total = 0;
     } else if (month && year) {
       const monthNum = parseInt(month);
       const yearNum = parseInt(year);
@@ -10586,8 +10589,9 @@ const getPrescriptionStats = async (req, res) => {
       // Original all-time total (unchanged)
       const totalAgg = await Mr.aggregate([
         { $unwind: "$MRUploadedData" },
-        {
-          $match: {
+        { $addFields: { uploadDate: { $dateFromString: { dateString: "$MRUploadedData.DateOfUpload", format: "%d-%m-%Y", timezone: "Asia/Kolkata", onError: null } } } },
+        { $match: { uploadDate: { $gte: new Date(2026, 8, 1) } } },
+        { $match: {
             "MRUploadedData.Status": "Approved",
           },
         },
