@@ -10376,6 +10376,7 @@ const getBrandStats = async (req, res) => {
           }
         }
       },
+      { $match: { uploadDateParsed: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
       {
   $match: {
     "MRUploadedData.Status": "Approved"
@@ -11105,6 +11106,8 @@ async function fetchMatchDataWithTimeout(mrObjectId, ms = 5000) {
 async function getAdminUploadPage(page, limit) {
   const rows = await mrModel.aggregate([
     { $unwind: '$MRUploadedData' },
+      { $addFields: { _accessDate: { $dateFromString: { dateString: '$MRUploadedData.DateOfUpload', format: '%d-%m-%Y', onError: null } } } },
+      { $match: { _accessDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
     {
       $addFields: {
         _sortDate: {
@@ -11125,6 +11128,7 @@ async function getAdminUploadPage(page, limit) {
     // Tiebreaker on the upload's own _id: rows sharing a timestamp must keep
     // the same order on every page request, or rows get skipped/duplicated.
     { $sort: { _sortDate: -1, 'MRUploadedData._id': -1 } },
+    { $match: { _sortDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
     { $skip: (page - 1) * limit },
     { $limit: limit },
     {
@@ -11181,6 +11185,8 @@ async function getAdminUploadMeta() {
     // status + 1B/2B/3B category counts, grouped by (category, status)
     mrModel.aggregate([
       { $unwind: '$MRUploadedData' },
+      { $addFields: { _accessDate: { $dateFromString: { dateString: '$MRUploadedData.DateOfUpload', format: '%d-%m-%Y', onError: null } } } },
+      { $match: { _accessDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
       {
         $addFields: {
           _n: {
@@ -11241,6 +11247,8 @@ async function getAdminUploadMeta() {
     // brand-wise counts, grouped by (brand, status)
     mrModel.aggregate([
       { $unwind: '$MRUploadedData' },
+      { $addFields: { _accessDate: { $dateFromString: { dateString: '$MRUploadedData.DateOfUpload', format: '%d-%m-%Y', onError: null } } } },
+      { $match: { _accessDate: { $gte: { $dateFromString: { dateString: "01-09-2026", format: "%d-%m-%Y" } } } } },
       {
         $addFields: {
           _brandList: {
