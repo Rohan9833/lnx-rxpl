@@ -10553,8 +10553,6 @@ const getPrescriptionStats = async (req, res) => {
 
     if (month && year && parseInt(month, 10) < 9) {
       total = 0;
-    } else if (month && year && parseInt(month, 10) < 9) {
-      total = 0;
     } else if (month && year) {
       const monthNum = parseInt(month);
       const yearNum = parseInt(year);
@@ -10578,7 +10576,7 @@ const getPrescriptionStats = async (req, res) => {
         {
           $match: {
             "MRUploadedData.Status": "Approved",
-            uploadDate: { $gte: monthStart, $lte: monthEnd },
+            uploadDate: { $gte: new Date(2026, 8, 1), $gte: monthStart, $lte: monthEnd },
           },
         },
         { $count: "total" },
