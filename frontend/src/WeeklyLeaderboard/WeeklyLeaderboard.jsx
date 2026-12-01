@@ -8,6 +8,7 @@ import BackGroundImg from "../assets/bg.png";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { RiFileExcel2Fill } from "react-icons/ri";
+import { API_URL } from "../config/api";
 
 export const Leaderboard = () => {
   const pageName = "Leaderboard";
@@ -248,7 +249,7 @@ const isFutureMonth = (monthValue, year = "2026") => {
 
       let endpoint;
       if (activeTab === "MR") {
-        endpoint = `https://rxpllnx.digilateral.com/api/getMrRank/${businessUnit}`;
+        endpoint = `${API_URL}/getMrRank/${businessUnit}`;
       } else {
         endpoint = `https://rxpllnx.digilateral.com/api/getAllTeamRank`;
       }
@@ -273,7 +274,7 @@ const isFutureMonth = (monthValue, year = "2026") => {
       if (year) params.year = year;
 
       const res = await axios.get(
-        `https://rxpllnx.digilateral.com/api/${statsApi}`,
+        `${API_URL}/${statsApi}`,
         { params },
       );
       if (res.data.success) setStatsData(res.data);
@@ -304,7 +305,7 @@ const isFutureMonth = (monthValue, year = "2026") => {
           : "teamWeekRangeLeaderboard";
 
       const response = await axios.get(
-        `https://rxpllnx.digilateral.com/api/${apiEndpoint}`,
+        `${API_URL}/${apiEndpoint}`,
         {
           params: {
             startDay: weekData.startDay,
@@ -338,7 +339,7 @@ const isFutureMonth = (monthValue, year = "2026") => {
         activeTab === "MR" ? "getDailyLeaderboard" : "getDailyTeamLeaderboard";
 
       const response = await axios.get(
-        `https://rxpllnx.digilateral.com/api/${apiEndpoint}`,
+        `${API_URL}/${apiEndpoint}`,
         {
           params: {
             day: day,
@@ -374,7 +375,7 @@ const handleMonthlyTotal = async (monthValue = selectedMonth) => {
         : "getMonthlyTeamLeaderboard";
 
     const response = await axios.get(
-      `https://rxpllnx.digilateral.com/api/${apiEndpoint}`,
+      `${API_URL}/${apiEndpoint}`,
       {
         params: {
           month: monthValue,
