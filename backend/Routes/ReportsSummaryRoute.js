@@ -22,7 +22,8 @@ router.get("/reports-summary/:id", async (req, res) => {
     const { from, to, search = "" } = req.query;
     const cutoff = new Date(2026, 8, 1);
     const searchText = String(search).trim();
-    const regexSpecial = new Set([".", "*", "+", "?", "^", "$", "(", ")", "[", "]", "{", "}", "|", "\\"]);\n    const escaped = Array.from(searchText, (char) => regexSpecial.has(char) ? "\\" + char : char).join("");
+    const regexSpecial = new Set([".", "*", "+", "?", "^", "$", "(", ")", "[", "]", "{", "}", "|", "\\"]);
+    const escaped = Array.from(searchText, (char) => regexSpecial.has(char) ? "\\" + char : char).join("");
 
     const pipeline = [
       { $unwind: "$MRUploadedData" },
