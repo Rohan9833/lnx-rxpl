@@ -9,7 +9,8 @@ import { saveAs } from "file-saver";
 import BackGroundImg from "../../assets/bg.png";
 import { RiFileExcel2Fill } from "react-icons/ri";
 
-const ITEMS_PER_PAGE = 50;\nconst DATA_ACCESS_START = new Date(2026, 8, 1); // September 1, 2026
+const ITEMS_PER_PAGE = 50;
+const DATA_ACCESS_START = new Date(2026, 8, 1); // September 1, 2026
 
 const Reports = () => {
   const pageName = "Reports";
@@ -111,10 +112,18 @@ const Reports = () => {
   };
 
   const handleFromDateChange = (e) => {
+    if (e.target.value && e.target.value < "2026-09-01") {
+      toast.error("Reports are available from September 1, 2026");
+      return;
+    }
     setFromDate(e.target.value);
     setCurrentPage(1);
   };
   const handleToDateChange = (e) => {
+    if (e.target.value && e.target.value < "2026-09-01") {
+      toast.error("Reports are available from September 1, 2026");
+      return;
+    }
     setToDate(e.target.value);
     setCurrentPage(1);
   };
@@ -186,7 +195,11 @@ const Reports = () => {
   //         !selectedBrandName || data.BrandName === selectedBrandName;
   //       const isPointsMatch = !selectedPoints || data.Points === selectedPoints;
 
-  //       const parsedCreationDate = parseDate(data.DateOfCreation);\n    const parsedUploadDate = parseDate(data.DateOfUpload);\n    const isAfterAccessCutoff = parsedUploadDate && parsedUploadDate >= DATA_ACCESS_START;
+  //       const parsedCreationDate = parseDate(data.DateOfCreation);
+    const parsedUploadDate = parseDate(data.DateOfUpload);
+    const isAfterAccessCutoff = parsedUploadDate && parsedUploadDate >= DATA_ACCESS_START;
+    const parsedUploadDate = parseDate(data.DateOfUpload);
+    const isAfterAccessCutoff = parsedUploadDate && parsedUploadDate >= DATA_ACCESS_START;
 
   //       const from = fromDate ? new Date(fromDate) : null;
   //       const to = toDate ? new Date(toDate) : null;
@@ -285,6 +298,7 @@ const Reports = () => {
     const isMonthMatch = !selectedMonth || getMonthYY(data.DateOfUpload) === selectedMonth;
 
     return (
+      isAfterAccessCutoff &&
       isSpecialityMatch &&
       isBrandNameMatch &&
       isDrNameMatch &&
@@ -785,6 +799,7 @@ const Reports = () => {
                             </label>
                             <input
                               type="date"
+                              min="2026-09-01"
                               id="from-date"
                               value={fromDate}
                               onChange={handleFromDateChange}
@@ -800,6 +815,7 @@ const Reports = () => {
                             </label>
                             <input
                               type="date"
+                              min="2026-09-01"
                               id="to-date"
                               value={toDate}
                               onChange={handleToDateChange}
